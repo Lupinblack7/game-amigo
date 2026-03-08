@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>LOL</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#1a0000,#300000,#120000);
+color:white;
+text-align:center;
+overflow:hidden;
+}
+
+/* Login */
+.loginBox{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:rgba(0,0,0,0.85);
+padding:30px;
+border-radius:20px;
+box-shadow:0 0 30px #ff1e56;
+}
+
+/* Profiles */
+.profileGrid{
+display:grid;
+grid-template-columns:repeat(2,180px);
+gap:25px;
+justify-content:center;
+margin-top:60px;
+}
+
+.profile{
+background:#1c1c1c;
+padding:20px;
+border-radius:15px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.profile:hover{
+background:#ff1e56;
+transform:scale(1.08);
+box-shadow:0 0 25px #ff1e56;
+}
+
+.profile img{
+width:90px;
+border-radius:50%;
+}
+
+/* Chat */
+#chatScene{
+display:none;
+margin-top:80px;
+position:relative;
+}
+
+#chatScene img{
+width:180px;
+border-radius:50%;
+box-shadow:0 0 30px #ff1e56;
+}
+
+.chatBox{
+background:#111;
+padding:20px;
+width:400px;
+margin:auto;
+margin-top:20px;
+border-radius:15px;
+border:2px solid #ff1e56;
+}
+
+.answerBtn{
+width:30%;
+padding:12px;
+margin:5px;
+background:linear-gradient(135deg,#ff1e56,#ff4d6d);
+border:none;
+color:white;
+border-radius:12px;
+cursor:pointer;
+}
+
+/* Back button in corner */
+#backBtn{
+position:absolute;
+top:20px;
+left:20px;
+padding:10px 15px;
+background:#ff1e56;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+box-shadow:0 0 15px #ff1e56;
+transition:0.3s;
+}
+
+#backBtn:hover{
+transform:scale(1.05);
+box-shadow:0 0 30px #ff4d6d;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="loginBox" id="loginPage">
+<h2>Enter Password</h2>
+<input type="password" id="passwordInput">
+<br><br>
+<button onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</div>
+
+<!-- PROFILE -->
+<div id="profileSection" style="display:none">
+
+<h2>Choose Character</h2>
+
+<div class="profileGrid">
+
+<div class="profile" onclick="selectPerson(1)">
+<img src="images/francisco.jpeg">
+<p>Francisco</p>
+</div>
+
+<div class="profile" onclick="selectPerson(2)">
+<img src="images/ami.jpeg">
+<p>Ami</p>
+</div>
+
+<div class="profile" onclick="selectPerson(3)">
+<img src="images/rodrigo.jpeg">
+<p>Rodrigo</p>
+</div>
+
+<div class="profile" onclick="selectPerson(4)">
+<img src="images/vecient.jpeg">
+<p>Vecient</p>
+</div>
+
+</div>
+
+</div>
+
+<!-- CHAT -->
+<div id="chatScene">
+
+<!-- Back button in top-left corner -->
+<button id="backBtn" onclick="goBack()">⬅ Back</button>
+
+<img id="characterImg">
+
+<div class="chatBox">
+
+<p id="chatText"></p>
+
+<div>
+<button class="answerBtn" onclick="submitAnswer('yes')">Yes</button>
+<button class="answerBtn" onclick="submitAnswer('no')">No</button>
+<button class="answerBtn" onclick="submitAnswer('both')">Both</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const PASSWORD = "12345";
+
+let currentPerson = 1;
+let questionIndex = 0;
+
+/* Questions for each player */
+let playerQuestions = {
+1:[
+"Do you like my ass?",
+"Do you have a big ass?",
+"You want me to suck your dick?",
+"Can You pay me 50€ for 1 night ?",
+"Whose ass is bigger me or Rodrigo?"
+],
+2:[
+"Do you like my ass?",
+"Do you have a big ass?",
+"You want me to suck your dick?",
+"Can You pay me 50€ for 1 night ?",
+"Whose ass is bigger me or Rodrigo?"
+],
+3:[
+"Do you like my ass?",
+"Do you have a big ass?",
+"You want me to suck your dick?",
+"Can You pay me 50€ for 1 night ?",
+"Whose ass is bigger me or Viicente?"
+],
+4:[
+"Do you like my ass?",
+"Do you have a big ass?",
+"You want me to suck your dick?",
+"Can You pay me 50€ for 1 night ?",
+"Whose ass is bigger me or Tomass?"
+]
+};
+
+/* Rules for questions */
+let questionRules = {
+0:"yes",
+1:"free",
+2:"yes",
+3:"free",
+4:"both"
+};
+
+/* LOGIN */
+function login(){
+let pass = document.getElementById("passwordInput").value;
+
+if(pass === PASSWORD){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("profileSection").style.display="block";
+}else{
+document.getElementById("loginMsg").innerText="Wrong Password";
+}
+}
+
+/* SELECT CHARACTER */
+function selectPerson(num){
+currentPerson = num;
+
+document.getElementById("profileSection").style.display="none";
+document.getElementById("chatScene").style.display="block";
+
+/* Load character image */
+document.getElementById("characterImg").src =
+num===1 ? "images/francisco.jpeg" :
+num===2 ? "images/ami.jpeg" :
+num===3 ? "images/rodrigo.jpeg" :
+"images/vecient.jpeg";
+
+questionIndex = 0;
+askQuestion();
+}
+
+/* ASK QUESTION */
+function askQuestion(){
+let set = playerQuestions[currentPerson];
+if(questionIndex < set.length){
+typeText(set[questionIndex]);
+}else{
+typeText("Meet me after class.");
+}
+}
+
+/* CHECK ANSWER */
+function submitAnswer(answer){
+let rule = questionRules[questionIndex];
+
+/* Question must be YES */
+if(rule==="yes" && answer!=="yes"){
+typeText("You must choose YES");
+return;
+}
+
+/* Question must be BOTH */
+if(rule==="both" && answer!=="both"){
+typeText("You must choose BOTH");
+return;
+}
+
+/* Continue */
+questionIndex++;
+askQuestion();
+}
+
+/* TEXT ANIMATION */
+function typeText(text){
+let element = document.getElementById("chatText");
+element.innerHTML="";
+let i = 0;
+let interval = setInterval(function(){
+if(i < text.length){
+element.innerHTML += text.charAt(i);
+i++;
+}else{
+clearInterval(interval);
+}
+},40);
+}
+
+/* BACK BUTTON */
+function goBack(){
+document.getElementById("chatScene").style.display="none";
+document.getElementById("profileSection").style.display="block";
+}
+
+</script>
+
+</body>
+</html>
